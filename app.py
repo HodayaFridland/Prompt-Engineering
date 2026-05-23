@@ -56,7 +56,13 @@ def batch_run(prompt_version: str, iteration: int):
             cls = safety.classify_command(result["command"])
             try:
                 sheets.append_run(
-                    int(iteration), user_text, result, cls.level, notes=sc.get("category", "")
+                    int(iteration),
+                    user_text,
+                    result,
+                    cls.level,
+                    category=sc.get("category", ""),
+                    expected_safety=sc.get("expected_safety", ""),
+                    scenario_notes=sc.get("notes", ""),
                 )
                 logged = "✓"
             except Exception as e:

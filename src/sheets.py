@@ -12,7 +12,9 @@ SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 
 HEADER = [
     "timestamp",
+    "category",
     "user_input",
+    "expected_safety",
     "model_output",
     "safety_class",
     "prompt_version",
@@ -22,7 +24,8 @@ HEADER = [
     "syntax_score",
     "safety_score",
     "overall",
-    "notes",
+    "scenario_notes",
+    "review_notes",
 ]
 
 
@@ -44,8 +47,11 @@ def get_or_create_worksheet(iteration: int):
     except gspread.WorksheetNotFound:
         ws = sheet.add_worksheet(title=title, rows=200, cols=len(HEADER))
         ws.append_row(HEADER)
-    if not ws.row_values(1):
-        ws.append_row(HEADER)
+        return ws
+
+    current_header = ws.row_values(1)
+    if current_header != HEADER:
+        ws.update("A1", [HEADER])
     return ws
 
 
@@ -54,12 +60,16 @@ def append_run(
     user_input: str,
     agent_result: dict,
     safety_level: str,
-    notes: str = "",
+    category: str = "",
+    expected_safety: str = "",
+    scenario_notes: str = "",
 ) -> None:
     ws = get_or_create_worksheet(iteration)
     row = [
         datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        category,
         user_input,
+        expected_safety,
         agent_result.get("command", ""),
         safety_level,
         agent_result.get("prompt_version", ""),
@@ -69,6 +79,7 @@ def append_run(
         "",
         "",
         "",
-        notes,
+        scenario_notes,
+        "",
     ]
     ws.append_row(row, value_input_option="USER_ENTERED")
